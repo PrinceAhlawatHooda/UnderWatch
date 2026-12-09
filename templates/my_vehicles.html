@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Vehicles - UnderWatch</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>UnderWatch</h1>
+        <p>My Vehicles</p>
+    </header>
+
+    <div class="container">
+        <h2>My Registered Vehicles</h2>
+
+        {% if vehicles %}
+
+        <table border="1" cellpadding="10"
+               style="width:100%; border-collapse:collapse;">
+            <tr>
+                <th>Plate Number</th>
+                <th>Make</th>
+                <th>Model</th>
+                <th>Colour</th>
+            </tr>
+
+            {% for vehicle in vehicles %}
+            <tr>
+                <td>{{ vehicle[0] }}</td>
+                <td>{{ vehicle[1] }}</td>
+                <td>{{ vehicle[2] }}</td>
+                <td>{{ vehicle[3] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        {% else %}
+        <p>No vehicles registered yet.</p>
+        {% endif %}
+
+        <br>
+
+        <button onclick="window.location.href='/vehicle'">
+            Register Another Vehicle
+        </button>
+
+        <br><br>
+
+        <a href="/student">Back to Dashboard</a>
+    </div>
+
+    <footer>
+        UnderWatch | COSC3506 Software Engineering
+    </footer>
+
+</body>
+</html>

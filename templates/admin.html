@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - UnderWatch</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>UnderWatch</h1>
+        <p>Administrator Dashboard</p>
+    </header>
+
+    <div class="container">
+
+        <h2>Welcome, {{ name }}</h2>
+
+        <p>Manage campus parking and vehicle activity.</p>
+
+        <button onclick="window.location.href='/permits'">
+    Manage Parking Permits
+</button>
+
+        <button>Registered Vehicles</button>
+
+        <button>Scan License Plate</button>
+
+        <button>Parking Records</button>
+
+        <button>View Alerts</button>
+
+        <br><br>
+
+        <button onclick="window.location.href='/logout'">
+            Logout
+        </button>
+
+    </div>
+
+    <footer>
+        UnderWatch | COSC3506 Software Engineering
+    </footer>
+
+</body>
+</html>

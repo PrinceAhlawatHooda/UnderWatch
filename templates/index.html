@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>UnderWatch</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>UnderWatch</h1>
+        <p>Campus Parking Management System</p>
+    </header>
+
+    <div class="container">
+        <h2>Welcome to UnderWatch</h2>
+
+        <p>Smart and secure campus parking management.</p>
+
+        <p>Register your vehicle, manage parking permits
+           and monitor parking activity.</p>
+
+        <button onclick="window.location.href='/login'">Student Login</button>
+        <button onclick="window.location.href='/admin_login'">
+    Admin Login
+</button>
+        <button onclick="window.location.href='/register'">Register</button>
+    </div>
+
+    <footer>
+        UnderWatch | COSC3506 Software Engineering
+    </footer>
+
+</body>
+</html>

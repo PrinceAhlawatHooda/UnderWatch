@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Parking Permits - UnderWatch</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>UnderWatch</h1>
+        <p>Parking Permit Management</p>
+    </header>
+
+    <div class="container">
+
+        <h2>Issue or Update Parking Permit</h2>
+
+        <form method="POST">
+
+            <label>Select Vehicle</label><br>
+
+            <select name="vehicle_id" required>
+                {% for vehicle in vehicles %}
+                <option value="{{ vehicle[0] }}">
+                    {{ vehicle[1] }} - {{ vehicle[2] }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <br><br>
+
+            <label>Expiry Date</label><br>
+            <input type="date" name="expiry_date" required>
+
+            <br><br>
+
+            <label>Permit Status</label><br>
+            <select name="status">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+            </select>
+
+            <br><br>
+
+            <button type="submit">Save Permit</button>
+
+        </form>
+
+        <p>{{ message }}</p>
+
+        <h2>Existing Parking Permits</h2>
+
+        <table border="1" cellpadding="8"
+               style="width:100%; border-collapse:collapse;">
+
+            <tr>
+                <th>Plate Number</th>
+                <th>Issue Date</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+            </tr>
+
+            {% for permit in permits %}
+            <tr>
+                <td>{{ permit[0] }}</td>
+                <td>{{ permit[1] }}</td>
+                <td>{{ permit[2] }}</td>
+                <td>{{ permit[3] }}</td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+        <br><br>
+
+        <a href="/admin">Back to Dashboard</a>
+
+    </div>
+
+    <footer>
+        UnderWatch | COSC3506 Software Engineering
+    </footer>
+
+</body>
+</html>

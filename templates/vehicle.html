@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register Vehicle - UnderWatch</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>UnderWatch</h1>
+        <p>Vehicle Registration</p>
+    </header>
+
+    <div class="container">
+        <h2>Register Your Vehicle</h2>
+
+        <form method="POST">
+
+            <label>License Plate Number</label><br>
+            <input type="text" name="plate_number"
+                   placeholder="ABCD 123" required>
+            <br><br>
+
+            <label>Vehicle Make</label><br>
+            <input type="text" name="make"
+                   placeholder="Toyota" required>
+            <br><br>
+
+            <label>Vehicle Model</label><br>
+            <input type="text" name="model"
+                   placeholder="Corolla" required>
+            <br><br>
+
+            <label>Vehicle Colour</label><br>
+            <input type="text" name="colour"
+                   placeholder="White" required>
+            <br><br>
+
+            <button type="submit">Register Vehicle</button>
+
+        </form>
+
+        <p>{{ message }}</p>
+
+        <a href="/student">Back to Dashboard</a>
+    </div>
+
+    <footer>
+        UnderWatch | COSC3506 Software Engineering
+    </footer>
+
+</body>
+</html>

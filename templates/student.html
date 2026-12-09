@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard - UnderWatch</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>UnderWatch</h1>
+        <p>Student Dashboard</p>
+    </header>
+
+    <div class="container">
+        <h2>Welcome, {{ name }}</h2>
+
+        <p>Manage your vehicles and parking permits.</p>
+
+        <button onclick="window.location.href='/vehicle'">
+    Register Vehicle
+</button>
+       <button onclick="window.location.href='/my_vehicles'">
+    My Vehicles
+</button>
+        <button>Parking Permit</button>
+        <button>Parking History</button>
+
+        <br><br>
+
+        <button onclick="window.location.href='/logout'">
+            Logout
+        </button>
+    </div>
+
+    <footer>
+        UnderWatch | COSC3506 Software Engineering
+    </footer>
+
+</body>
+</html>

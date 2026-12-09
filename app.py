@@ -1,0 +1,256 @@
+from flask import Flask, render_template, request, session, redirect
+from werkzeug.security import generate_password_hash, check_password_hash
+import sqlite3
+import secrets
+from datetime import date
+
+app = Flask(__name__)
+app.secret_key = secrets.token_hex(32)
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    message = ""
+
+    if request.method == "POST":
+        name = request.form["name"].strip()
+        email = request.form["email"].strip().lower()
+        password = request.form["password"]
+
+        if not name or not email or not password:
+            return render_template("register.html",
+                                   message="Please fill in all fields.")
+
+        hashed_password = generate_password_hash(password)
+
+        connection = sqlite3.connect("database.db")
+        cursor = connection.cursor()
+
+        try:
+            cursor.execute(
+                "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
+                (name, email, hashed_password)
+            )
+
+            connection.commit()
+            message = "Registration successful!"
+
+        except sqlite3.IntegrityError:
+            message = "Email already registered."
+
+        finally:
+            connection.close()
+
+    return render_template("register.html", message=message)
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    message = ""
+
+    if request.method == "POST":
+        email = request.form["email"].strip().lower()
+        password = request.form["password"]
+
+        connection = sqlite3.connect("database.db")
+        cursor = connection.cursor()
+
+        cursor.execute(
+            "SELECT id, name, password FROM users WHERE email = ? AND role = 'student'",
+            (email,)
+        )
+
+        user = cursor.fetchone()
+        connection.close()
+
+        if user and check_password_hash(user[2], password):
+            session.clear()
+            session["user_id"] = user[0]
+            session["name"] = user[1]
+            session["role"] = "student"
+
+            return redirect("/student")
+
+        message = "Invalid email or password."
+
+    return render_template("login.html", message=message)
+
+@app.route("/student")
+def student():
+    if session.get("role") != "student":
+        return redirect("/login")
+
+    return render_template("student.html", name=session["name"])
+@app.route("/vehicle", methods=["GET", "POST"])
+def vehicle():
+    if session.get("role") != "student":
+        return redirect("/login")
+
+    message = ""
+
+    if request.method == "POST":
+        plate_number = "".join(request.form["plate_number"].upper().split())
+        make = request.form["make"].strip()
+        model = request.form["model"].strip()
+        colour = request.form["colour"].strip()
+
+        if not all([plate_number, make, model, colour]):
+            return render_template("vehicle.html", message="Please fill in all fields.")
+
+        connection = sqlite3.connect("database.db")
+        cursor = connection.cursor()
+
+        try:
+            cursor.execute(
+                """INSERT INTO vehicles
+                (user_id, plate_number, make, model, colour)
+                VALUES (?, ?, ?, ?, ?)""",
+                (session["user_id"], plate_number, make, model, colour)
+            )
+
+            connection.commit()
+            message = "Vehicle registered successfully!"
+
+        except sqlite3.IntegrityError:
+            message = "License plate already registered."
+
+        finally:
+            connection.close()
+
+    return render_template("vehicle.html", message=message)
+@app.route("/my_vehicles")
+def my_vehicles():
+    if session.get("role") != "student":
+        return redirect("/login")
+
+    connection = sqlite3.connect("database.db")
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """SELECT plate_number, make, model, colour
+        FROM vehicles WHERE user_id = ?""",
+        (session["user_id"],)
+    )
+
+    vehicles = cursor.fetchall()
+    connection.close()
+
+    return render_template("my_vehicles.html", vehicles=vehicles)
+@app.route("/admin_login", methods=["GET", "POST"])
+def admin_login():
+    message = ""
+
+    if request.method == "POST":
+        email = request.form["email"].strip().lower()
+        password = request.form["password"]
+
+        connection = sqlite3.connect("database.db")
+        cursor = connection.cursor()
+
+        cursor.execute(
+            "SELECT id, name, password FROM users WHERE email = ? AND role = 'admin'",
+            (email,)
+        )
+
+        user = cursor.fetchone()
+        connection.close()
+
+        if user and check_password_hash(user[2], password):
+            session.clear()
+            session["user_id"] = user[0]
+            session["name"] = user[1]
+            session["role"] = "admin"
+
+            return redirect("/admin")
+
+        message = "Invalid admin email or password."
+
+    return render_template("admin_login.html", message=message)
+
+
+@app.route("/admin")
+def admin():
+    if session.get("role") != "admin":
+        return redirect("/admin_login")
+
+    return render_template("admin.html", name=session["name"])
+@app.route("/permits", methods=["GET", "POST"])
+def permits():
+    if session.get("role") != "admin":
+        return redirect("/admin_login")
+
+    message = ""
+
+    connection = sqlite3.connect("database.db")
+    cursor = connection.cursor()
+
+    if request.method == "POST":
+        vehicle_id = request.form.get("vehicle_id")
+        expiry_date = request.form["expiry_date"]
+        status = request.form["status"]
+        issue_date = date.today().isoformat()
+
+        cursor.execute(
+            "SELECT id FROM vehicles WHERE id = ?",
+            (vehicle_id,)
+        )
+
+        vehicle_exists = cursor.fetchone()
+
+        if not vehicle_exists:
+            message = "Please select a valid vehicle."
+
+        elif expiry_date < issue_date:
+            message = "Expiry date cannot be in the past."
+
+        elif status not in ["Active", "Inactive"]:
+            message = "Invalid permit status."
+
+        else:
+            cursor.execute(
+                """INSERT INTO permits
+                (vehicle_id, issue_date, expiry_date, status)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(vehicle_id) DO UPDATE SET
+                issue_date = excluded.issue_date,
+                expiry_date = excluded.expiry_date,
+                status = excluded.status""",
+                (vehicle_id, issue_date, expiry_date, status)
+            )
+
+            connection.commit()
+            message = "Parking permit saved successfully!"
+
+    cursor.execute(
+        "SELECT id, plate_number, make FROM vehicles"
+    )
+    vehicles = cursor.fetchall()
+
+    cursor.execute("""
+        SELECT vehicles.plate_number,
+               permits.issue_date,
+               permits.expiry_date,
+               permits.status
+        FROM permits
+        JOIN vehicles ON permits.vehicle_id = vehicles.id
+    """)
+
+    permits = cursor.fetchall()
+
+    connection.close()
+
+    return render_template(
+        "permits.html",
+        vehicles=vehicles,
+        permits=permits,
+        message=message
+    )
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/")
+
+if __name__ == "__main__":
+    app.run(debug=True)
