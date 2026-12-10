@@ -5,7 +5,7 @@ import secrets
 from datetime import date
 import os
 import tempfile
-from ocr import recognize_plate
+from ocr import process_plate
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
@@ -291,6 +291,8 @@ def scan():
 
     plate = ""
     message = ""
+    original_image = ""
+    processed_image = ""
 
     if request.method == "POST":
         image = request.files.get("image")
@@ -308,7 +310,9 @@ def scan():
                 image_path = os.path.join(folder, "plate_image")
                 image.save(image_path)
 
-                plate = recognize_plate(image_path)
+                plate, original_image, processed_image = process_plate(
+                    image_path
+                )
 
                 if plate:
                     permit_status = verify_permit(plate)
@@ -317,7 +321,11 @@ def scan():
                     message = "No license plate detected."
 
     return render_template(
-        "scan.html", plate=plate, message=message
+        "scan.html",
+        plate=plate,
+        message=message,
+        original_image=original_image,
+        processed_image=processed_image
     )
 @app.route("/logout")
 def logout():

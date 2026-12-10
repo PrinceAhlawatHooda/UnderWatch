@@ -35,7 +35,15 @@ CREATE TABLE IF NOT EXISTS permits (
     FOREIGN KEY (vehicle_id) REFERENCES vehicles(id)
 )
 """)
-
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS parking_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    plate_number TEXT NOT NULL,
+    entry_time TEXT NOT NULL,
+    exit_time TEXT,
+    permit_status TEXT NOT NULL
+)
+""")
 connection.commit()
 connection.close()
 

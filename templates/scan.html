@@ -12,29 +12,56 @@
 </header>
 
 <div class="container">
+
     <h2>Scan License Plate</h2>
 
     <p>Upload a license plate image to detect its registration number.</p>
 
     <form method="POST" enctype="multipart/form-data">
+
         <input type="file" name="image"
                accept="image/jpeg,image/png" required>
 
         <br><br>
 
         <button type="submit">Scan License Plate</button>
+
     </form>
 
-    {% if plate %}
-        <h3>Detected License Plate</h3>
-        <h2>{{ plate }}</h2>
+    {% if original_image %}
+
+        <hr>
+
+        <h2>Image Processing Flow</h2>
+
+        <h3>Step 1: Original Image</h3>
+
+        <img src="data:image/png;base64,{{ original_image }}"
+             alt="Original license plate"
+             style="width:100%; max-width:450px;">
+
+        <h3>Step 2: Processed Image</h3>
+
+        <img src="data:image/png;base64,{{ processed_image }}"
+             alt="Processed license plate"
+             style="width:100%; max-width:450px;">
+
+        <p>Grayscale conversion and noise reduction using OpenCV.</p>
+
+        <h3>Step 3: OCR Text Extraction</h3>
+
+        <h2>{{ plate or "No text detected" }}</h2>
+
+        <h3>Step 4: Database Verification</h3>
+
     {% endif %}
 
-    <p>{{ message }}</p>
+    <p><strong>{{ message }}</strong></p>
 
     <button onclick="location.href='/admin'">
         Back to Dashboard
     </button>
+
 </div>
 
 <footer>
