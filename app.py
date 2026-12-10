@@ -3,6 +3,9 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
 import secrets
 from datetime import date
+import os
+import tempfile
+from ocr import recognize_plate
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
@@ -246,6 +249,75 @@ def permits():
         vehicles=vehicles,
         permits=permits,
         message=message
+    )
+def verify_permit(plate):
+    connection = sqlite3.connect("database.db")
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT vehicles.id, permits.issue_date,
+               permits.expiry_date, permits.status
+        FROM vehicles
+        LEFT JOIN permits
+        ON vehicles.id = permits.vehicle_id
+        WHERE vehicles.plate_number = ?
+    """, (plate,))
+
+    result = cursor.fetchone()
+    connection.close()
+
+    if result is None:
+        return "Unregistered Vehicle"
+
+    if result[2] is None:
+        return "No Parking Permit"
+
+    if result[3] != "Active":
+        return "Inactive Permit"
+
+    today = date.today().isoformat()
+
+    if result[1] > today:
+        return "Permit Not Yet Valid"
+
+    if result[2] < today:
+        return "Expired Permit"
+
+    return "Valid Parking Permit"
+@app.route("/scan", methods=["GET", "POST"])
+def scan():
+    if session.get("role") != "admin":
+        return redirect("/admin_login")
+
+    plate = ""
+    message = ""
+
+    if request.method == "POST":
+        image = request.files.get("image")
+
+        if not image or not image.filename:
+            message = "Please select an image."
+
+        elif not image.filename.lower().endswith(
+            (".jpg", ".jpeg", ".png")
+        ):
+            message = "Please upload a JPG or PNG image."
+
+        else:
+            with tempfile.TemporaryDirectory() as folder:
+                image_path = os.path.join(folder, "plate_image")
+                image.save(image_path)
+
+                plate = recognize_plate(image_path)
+
+                if plate:
+                    permit_status = verify_permit(plate)
+                    message = "Parking Status: " + permit_status
+                else:
+                    message = "No license plate detected."
+
+    return render_template(
+        "scan.html", plate=plate, message=message
     )
 @app.route("/logout")
 def logout():

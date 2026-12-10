@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Scan License Plate - UnderWatch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>UnderWatch</h1>
+    <p>License Plate Recognition</p>
+</header>
+
+<div class="container">
+    <h2>Scan License Plate</h2>
+
+    <p>Upload a license plate image to detect its registration number.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        <input type="file" name="image"
+               accept="image/jpeg,image/png" required>
+
+        <br><br>
+
+        <button type="submit">Scan License Plate</button>
+    </form>
+
+    {% if plate %}
+        <h3>Detected License Plate</h3>
+        <h2>{{ plate }}</h2>
+    {% endif %}
+
+    <p>{{ message }}</p>
+
+    <button onclick="location.href='/admin'">
+        Back to Dashboard
+    </button>
+</div>
+
+<footer>
+    <p>COSC3506 - Software Engineering</p>
+</footer>
+
+</body>
+</html>
