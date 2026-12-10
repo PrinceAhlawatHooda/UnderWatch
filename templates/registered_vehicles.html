@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registered Vehicles - UnderWatch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>UnderWatch</h1>
+    <p>Registered Vehicles</p>
+</header>
+
+<div class="container" style="max-width:1100px;">
+
+    <h2>All Registered Vehicles</h2>
+
+    <p>Total registered vehicles: {{ vehicles|length }}</p>
+
+    {% if vehicles %}
+
+        <table border="1" cellpadding="12"
+               style="width:100%; border-collapse:collapse;">
+
+            <tr>
+                <th>License Plate</th>
+                <th>Make</th>
+                <th>Model</th>
+                <th>Colour</th>
+                <th>Owner</th>
+                <th>Email</th>
+            </tr>
+
+            {% for vehicle in vehicles %}
+
+            <tr>
+                <td>{{ vehicle[0] }}</td>
+                <td>{{ vehicle[1] }}</td>
+                <td>{{ vehicle[2] }}</td>
+                <td>{{ vehicle[3] }}</td>
+                <td>{{ vehicle[4] }}</td>
+                <td>{{ vehicle[5] }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    {% else %}
+
+        <p>No registered vehicles found.</p>
+
+    {% endif %}
+
+    <br>
+
+    <button onclick="location.href='/admin'">
+        Back to Dashboard
+    </button>
+
+</div>
+
+<footer>
+    <p>COSC3506 - Software Engineering</p>
+</footer>
+
+</body>
+</html>

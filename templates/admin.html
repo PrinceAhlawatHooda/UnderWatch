@@ -14,6 +14,29 @@
 
     <div class="container">
 
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:15px; margin:25px 0;">
+
+    <div style="background:#f0f4f8; padding:15px; border-radius:8px;">
+        <h2>{{ total_vehicles }}</h2>
+        <p>Registered Vehicles</p>
+    </div>
+
+    <div style="background:#f0f4f8; padding:15px; border-radius:8px;">
+        <h2>{{ vehicles_inside }}</h2>
+        <p>Vehicles Currently Inside</p>
+    </div>
+
+    <div style="background:#f0f4f8; padding:15px; border-radius:8px;">
+        <h2>{{ total_entries }}</h2>
+        <p>Total Parking Entries</p>
+    </div>
+
+    <div style="background:#f0f4f8; padding:15px; border-radius:8px;">
+        <h2 style="color:red;">{{ total_violations }}</h2>
+        <p>Parking Violations</p>
+    </div>
+
+</div>
         <h2>Welcome, {{ name }}</h2>
 
         <p>Manage campus parking and vehicle activity.</p>
@@ -22,7 +45,9 @@
     Manage Parking Permits
 </button>
 
-        <button>Registered Vehicles</button>
+        <button onclick="location.href='/registered_vehicles'">
+    Registered Vehicles
+</button>
 
         <button onclick="location.href='/scan'">Scan License Plate</button>
 

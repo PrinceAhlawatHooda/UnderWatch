@@ -178,7 +178,37 @@ def admin():
     if session.get("role") != "admin":
         return redirect("/admin_login")
 
-    return render_template("admin.html", name=session["name"])
+    connection = sqlite3.connect("database.db")
+    cursor = connection.cursor()
+
+    cursor.execute("SELECT COUNT(*) FROM vehicles")
+    total_vehicles = cursor.fetchone()[0]
+
+    cursor.execute("""
+        SELECT COUNT(*) FROM parking_logs
+        WHERE exit_time IS NULL
+    """)
+    vehicles_inside = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM parking_logs")
+    total_entries = cursor.fetchone()[0]
+
+    cursor.execute("""
+        SELECT COUNT(*) FROM parking_logs
+        WHERE permit_status != 'Valid Parking Permit'
+    """)
+    total_violations = cursor.fetchone()[0]
+
+    connection.close()
+
+    return render_template(
+        "admin.html",
+        name=session["name"],
+        total_vehicles=total_vehicles,
+        vehicles_inside=vehicles_inside,
+        total_entries=total_entries,
+        total_violations=total_violations
+    )
 @app.route("/permits", methods=["GET", "POST"])
 def permits():
     if session.get("role") != "admin":
@@ -440,6 +470,88 @@ def alerts():
     return render_template(
         "alerts.html",
         alerts=alerts
+    )
+@app.route("/my_permits")
+def my_permits():
+    if session.get("role") != "student":
+        return redirect("/login")
+
+    connection = sqlite3.connect("database.db")
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT vehicles.plate_number,
+               permits.issue_date,
+               permits.expiry_date,
+               permits.status
+        FROM vehicles
+        LEFT JOIN permits
+        ON vehicles.id = permits.vehicle_id
+        WHERE vehicles.user_id = ?
+    """, (session["user_id"],))
+
+    permits = cursor.fetchall()
+    connection.close()
+
+    return render_template(
+        "my_permits.html",
+        permits=permits,
+        today=date.today().isoformat()
+    )
+@app.route("/my_history")
+def my_history():
+    if session.get("role") != "student":
+        return redirect("/login")
+
+    connection = sqlite3.connect("database.db")
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT parking_logs.plate_number,
+               parking_logs.entry_time,
+               parking_logs.exit_time,
+               parking_logs.permit_status
+        FROM parking_logs
+        JOIN vehicles
+        ON parking_logs.plate_number = vehicles.plate_number
+        WHERE vehicles.user_id = ?
+        ORDER BY parking_logs.id DESC
+    """, (session["user_id"],))
+
+    records = cursor.fetchall()
+    connection.close()
+
+    return render_template(
+        "my_history.html",
+        records=records
+    )
+@app.route("/registered_vehicles")
+def registered_vehicles():
+    if session.get("role") != "admin":
+        return redirect("/admin_login")
+
+    connection = sqlite3.connect("database.db")
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT vehicles.plate_number,
+               vehicles.make,
+               vehicles.model,
+               vehicles.colour,
+               users.name,
+               users.email
+        FROM vehicles
+        JOIN users
+        ON vehicles.user_id = users.id
+        ORDER BY vehicles.id DESC
+    """)
+
+    vehicles = cursor.fetchall()
+    connection.close()
+
+    return render_template(
+        "registered_vehicles.html",
+        vehicles=vehicles
     )
 @app.route("/logout")
 def logout():

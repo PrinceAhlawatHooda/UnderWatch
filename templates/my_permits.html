@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Parking Permits - UnderWatch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>UnderWatch</h1>
+    <p>Student Parking Permits</p>
+</header>
+
+<div class="container" style="max-width:900px;">
+
+    <h2>My Parking Permits</h2>
+
+    {% if permits %}
+
+        <table border="1" cellpadding="12"
+               style="width:100%; border-collapse:collapse;">
+
+            <tr>
+                <th>License Plate</th>
+                <th>Issue Date</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+            </tr>
+
+            {% for permit in permits %}
+
+            <tr>
+                <td>{{ permit[0] }}</td>
+                <td>{{ permit[1] or "N/A" }}</td>
+                <td>{{ permit[2] or "N/A" }}</td>
+
+                {% if not permit[2] %}
+                    <td style="color:red;">No Permit</td>
+                {% elif permit[3] != "Active" %}
+                    <td style="color:red;">Inactive</td>
+                {% elif permit[1] > today %}
+                    <td style="color:orange;">Not Yet Valid</td>
+                {% elif permit[2] < today %}
+                    <td style="color:red;">Expired</td>
+                {% else %}
+                    <td style="color:green;">Active</td>
+                {% endif %}
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    {% else %}
+
+        <p>No registered vehicles found.</p>
+
+    {% endif %}
+
+    <br>
+
+    <button onclick="location.href='/student'">
+        Back to Dashboard
+    </button>
+
+</div>
+
+<footer>
+    <p>COSC3506 - Software Engineering</p>
+</footer>
+
+</body>
+</html>
