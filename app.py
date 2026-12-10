@@ -22,10 +22,15 @@ def register():
         name = request.form["name"].strip()
         email = request.form["email"].strip().lower()
         password = request.form["password"]
+        role = request.form.get("role", "student")
 
         if not name or not email or not password:
             return render_template("register.html",
                                    message="Please fill in all fields.")
+
+        if role not in ("student", "staff"):
+            return render_template("register.html",
+                                   message="Invalid account type.")
 
         hashed_password = generate_password_hash(password)
 
@@ -34,8 +39,8 @@ def register():
 
         try:
             cursor.execute(
-                "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-                (name, email, hashed_password)
+                "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
+                (name, email, hashed_password, role)
             )
 
             connection.commit()
@@ -61,7 +66,7 @@ def login():
         cursor = connection.cursor()
 
         cursor.execute(
-            "SELECT id, name, password FROM users WHERE email = ? AND role = 'student'",
+            "SELECT id, name, password, role FROM users WHERE email = ? AND role IN ('student', 'staff')",
             (email,)
         )
 
@@ -72,7 +77,7 @@ def login():
             session.clear()
             session["user_id"] = user[0]
             session["name"] = user[1]
-            session["role"] = "student"
+            session["role"] = user[3]
 
             return redirect("/student")
 
@@ -82,13 +87,13 @@ def login():
 
 @app.route("/student")
 def student():
-    if session.get("role") != "student":
+    if session.get("role") not in ("student", "staff"):
         return redirect("/login")
 
     return render_template("student.html", name=session["name"])
 @app.route("/vehicle", methods=["GET", "POST"])
 def vehicle():
-    if session.get("role") != "student":
+    if session.get("role") not in ("student", "staff"):
         return redirect("/login")
 
     message = ""
@@ -125,7 +130,7 @@ def vehicle():
     return render_template("vehicle.html", message=message)
 @app.route("/my_vehicles")
 def my_vehicles():
-    if session.get("role") != "student":
+    if session.get("role") not in ("student", "staff"):
         return redirect("/login")
 
     connection = sqlite3.connect("database.db")
@@ -473,7 +478,7 @@ def alerts():
     )
 @app.route("/my_permits")
 def my_permits():
-    if session.get("role") != "student":
+    if session.get("role") not in ("student", "staff"):
         return redirect("/login")
 
     connection = sqlite3.connect("database.db")
@@ -500,7 +505,7 @@ def my_permits():
     )
 @app.route("/my_history")
 def my_history():
-    if session.get("role") != "student":
+    if session.get("role") not in ("student", "staff"):
         return redirect("/login")
 
     connection = sqlite3.connect("database.db")

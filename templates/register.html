@@ -22,11 +22,17 @@
             <label>Email</label><br>
             <input type="email" name="email" required><br><br>
 
-            <label>Password</label><br>
-            <input type="password" name="password" required><br><br>
+           <label>Password</label><br>
+<input type="password" name="password" required><br><br>
 
-            <button type="submit">Register</button>
-        </form>
+<label>Account Type</label><br>
+<select name="role" required>
+    <option value="student">Student</option>
+    <option value="staff">Staff</option>
+</select><br><br>
+
+<button type="submit">Register</button>
+</form>
 
         <p>{{ message }}</p>
 
