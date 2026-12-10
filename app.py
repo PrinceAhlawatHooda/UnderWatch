@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, session, redirect
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
 import secrets
-from datetime import date
+from datetime import date, datetime
 import os
 import tempfile
 from ocr import process_plate
@@ -284,6 +284,55 @@ def verify_permit(plate):
         return "Expired Permit"
 
     return "Valid Parking Permit"
+def record_parking(plate, action):
+    if action not in ("entry", "exit"):
+        return "Invalid parking action."
+
+    permit_status = verify_permit(plate)
+    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    connection = sqlite3.connect("database.db")
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("BEGIN IMMEDIATE")
+
+        cursor.execute("""
+            SELECT id FROM parking_logs
+            WHERE plate_number = ? AND exit_time IS NULL
+        """, (plate,))
+
+        existing_record = cursor.fetchone()
+
+        if action == "entry":
+            if existing_record:
+                return "Vehicle is already inside the parking area."
+
+            cursor.execute("""
+                INSERT INTO parking_logs
+                (plate_number, entry_time, permit_status)
+                VALUES (?, ?, ?)
+            """, (plate, current_time, permit_status))
+
+            message = "Vehicle entry recorded successfully."
+
+        else:
+            if not existing_record:
+                return "No active entry record found."
+
+            cursor.execute("""
+                UPDATE parking_logs
+                SET exit_time = ?
+                WHERE id = ?
+            """, (current_time, existing_record[0]))
+
+            message = "Vehicle exit recorded successfully."
+
+        connection.commit()
+        return message
+
+    finally:
+        connection.close()
 @app.route("/scan", methods=["GET", "POST"])
 def scan():
     if session.get("role") != "admin":
@@ -326,6 +375,71 @@ def scan():
         message=message,
         original_image=original_image,
         processed_image=processed_image
+    )
+@app.route("/record_parking", methods=["POST"])
+def parking_action():
+    if session.get("role") != "admin":
+        return redirect("/admin_login")
+
+    plate = request.form.get("plate", "").strip().upper()
+    action = request.form.get("action", "")
+
+    if not plate or not plate.isalnum() or len(plate) > 8:
+        message = "Invalid license plate number."
+    else:
+        message = record_parking(plate, action)
+
+    return render_template(
+        "scan.html",
+        plate=plate,
+        message=message,
+        original_image="",
+        processed_image=""
+    )
+@app.route("/parking_records")
+def parking_records():
+    if session.get("role") != "admin":
+        return redirect("/admin_login")
+
+    connection = sqlite3.connect("database.db")
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT plate_number, entry_time,
+               exit_time, permit_status
+        FROM parking_logs
+        ORDER BY id DESC
+    """)
+
+    records = cursor.fetchall()
+    connection.close()
+
+    return render_template(
+        "parking_records.html",
+        records=records
+    )
+@app.route("/alerts")
+def alerts():
+    if session.get("role") != "admin":
+        return redirect("/admin_login")
+
+    connection = sqlite3.connect("database.db")
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT plate_number, entry_time,
+               exit_time, permit_status
+        FROM parking_logs
+        WHERE permit_status != 'Valid Parking Permit'
+        ORDER BY id DESC
+    """)
+
+    alerts = cursor.fetchall()
+    connection.close()
+
+    return render_template(
+        "alerts.html",
+        alerts=alerts
     )
 @app.route("/logout")
 def logout():

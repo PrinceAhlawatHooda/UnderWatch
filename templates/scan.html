@@ -17,7 +17,7 @@
 
     <p>Upload a license plate image to detect its registration number.</p>
 
-    <form method="POST" enctype="multipart/form-data">
+    <form method="POST" action="/scan" enctype="multipart/form-data">
 
         <input type="file" name="image"
                accept="image/jpeg,image/png" required>
@@ -57,6 +57,26 @@
     {% endif %}
 
     <p><strong>{{ message }}</strong></p>
+
+    {% if plate and original_image %}
+
+        <form method="POST" action="/record_parking">
+
+            <input type="hidden" name="plate" value="{{ plate }}">
+
+            <button type="submit" name="action" value="entry">
+                Record Entry
+            </button>
+
+            <button type="submit" name="action" value="exit">
+                Record Exit
+            </button>
+
+        </form>
+
+        <br>
+
+    {% endif %}
 
     <button onclick="location.href='/admin'">
         Back to Dashboard

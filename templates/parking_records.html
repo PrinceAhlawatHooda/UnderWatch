@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Parking Records - UnderWatch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>UnderWatch</h1>
+    <p>Parking Records</p>
+</header>
+
+<div class="container" style="max-width:1000px;">
+
+    <h2>Vehicle Parking History</h2>
+
+    {% if records %}
+
+        <table border="1" cellpadding="12"
+               style="width:100%; border-collapse:collapse;">
+
+            <tr>
+                <th>License Plate</th>
+                <th>Entry Time</th>
+                <th>Exit Time</th>
+                <th>Permit Status at Entry</th>
+            </tr>
+
+            {% for record in records %}
+
+            <tr>
+                <td>{{ record[0] }}</td>
+                <td>{{ record[1] }}</td>
+                <td>{{ record[2] or "Still Inside" }}</td>
+
+                {% if record[3] == "Valid Parking Permit" %}
+                    <td style="color:green;">{{ record[3] }}</td>
+                {% else %}
+                    <td style="color:red;">{{ record[3] }}</td>
+                {% endif %}
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    {% else %}
+
+        <p>No parking records found.</p>
+
+    {% endif %}
+
+    <br>
+
+    <button onclick="location.href='/admin'">
+        Back to Dashboard
+    </button>
+
+</div>
+
+<footer>
+    <p>COSC3506 - Software Engineering</p>
+</footer>
+
+</body>
+</html>
